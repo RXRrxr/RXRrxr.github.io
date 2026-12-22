@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1a1f2e">
+<title>腾阁自助 · 339元回本攻略</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root {
+    --bg:#0f131d; --card:#1a2030; --card2:#222a3d; --gold:#f5c451;
+    --red:#ff5e5e; --green:#3ddc84; --text:#f2f4f8; --muted:#9aa3b5;
+  }
+  body {
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--text); padding-bottom:110px; max-width:520px; margin:0 auto;
+  }
+  header {
+    background:linear-gradient(135deg,#232b3f 0%,#12161f 100%);
+    padding:20px 16px 14px; position:relative; overflow:hidden;
+  }
+  header::before {
+    content:"🍣🦞🥩"; position:absolute; right:8px; top:6px; font-size:52px; opacity:.12; letter-spacing:-8px;
+  }
+  h1 { font-size:22px; letter-spacing:1px; }
+  h1 small { display:block; font-size:12px; color:var(--muted); font-weight:400; margin-top:4px; letter-spacing:3px; }
+  .price-tag { display:inline-block; margin-top:10px; background:rgba(245,196,81,.15); border:1px solid rgba(245,196,81,.4);
+    color:var(--gold); font-size:13px; padding:4px 12px; border-radius:99px; }
+
+  .board {
+    margin:12px 12px 0; background:var(--card); border-radius:16px; padding:16px;
+    box-shadow:0 8px 24px rgba(0,0,0,.35);
+  }
+  .board-top { display:flex; justify-content:space-between; align-items:flex-end; }
+  .total-label { font-size:12px; color:var(--muted); }
+  .total { font-size:38px; font-weight:800; line-height:1.1; color:var(--gold); }
+  .total .yen { font-size:22px; margin-right:2px; }
+  .board-status { text-align:right; }
+  .board-status .rate { font-size:26px; font-weight:800; }
+  .board-status .desc { font-size:12px; color:var(--muted); margin-top:2px; }
+  .bar-wrap { margin-top:12px; background:#0b0e15; border-radius:99px; height:14px; position:relative; overflow:hidden; }
+  .bar-fill { height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg,#ff5e5e,#f5c451 55%,#3ddc84);
+    transition:width .4s ease; }
+  .bar-mark { position:absolute; top:-3px; left:33.3%; width:2px; height:20px; background:rgba(255,255,255,.18); }
+  .bar-mark.m2 { left:66.6%; }
+  .bar-legend { display:flex; justify-content:space-between; font-size:10px; color:var(--muted); margin-top:6px; }
+  .remain { text-align:center; margin-top:10px; font-size:13px; }
+  .remain b { color:var(--gold); }
+
+  .tabs {
+    display:flex; gap:8px; overflow-x:auto; padding:14px 12px 10px; position:sticky; top:0;
+    background:var(--bg); z-index:20; scrollbar-width:none;
+  }
+  .tabs::-webkit-scrollbar { display:none; }
+  .tab {
+    flex-shrink:0; border:1px solid #2c3550; background:var(--card); color:var(--muted);
+    padding:7px 14px; border-radius:99px; font-size:14px; white-space:nowrap;
+  }
+  .tab.active { background:var(--gold); color:#20180a; border-color:var(--gold); font-weight:700; }
+
+  .cat-title { display:flex; align-items:center; gap:8px; margin:6px 16px 10px; font-size:16px; font-weight:700; }
+  .cat-title span { font-size:20px; }
+  .cat-title::after { content:""; flex:1; height:1px; background:#2c3550; }
+
+  .items { padding:0 12px; }
+  .item {
+    display:flex; align-items:center; gap:10px; background:var(--card); border-radius:14px;
+    padding:10px 12px; margin-bottom:8px; border:1px solid transparent;
+  }
+  .item .icon { font-size:26px; width:38px; text-align:center; flex-shrink:0; }
+  .item .info { flex:1; min-width:0; }
+  .item .name { font-size:15px; font-weight:600; }
+  .item .cost { font-size:12px; color:var(--muted); margin-top:2px; }
+  .item .cost b { color:#e8b64c; font-weight:600; }
+  .stepper { display:flex; align-items:center; gap:2px; flex-shrink:0; }
+  .stepper button {
+    width:30px; height:30px; border-radius:9px; border:none; font-size:18px; font-weight:700;
+    background:var(--card2); color:var(--text); display:flex; align-items:center; justify-content:center;
+  }
+  .stepper button:active { transform:scale(.9); }
+  .stepper .qty { min-width:26px; text-align:center; font-size:15px; font-weight:700; }
+  .qty.zero { color:#525a6e; }
+  .qty.plus { color:var(--gold); }
+  .item.picked { border-color:rgba(245,196,81,.45); }
+
+  footer {
+    position:fixed; bottom:0; left:0; right:0; max-width:520px; margin:0 auto;
+    background:rgba(18,22,31,.92); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    border-top:1px solid #262e42; padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    display:flex; gap:10px; z-index:30;
+  }
+  footer button {
+    flex:1; border:none; border-radius:12px; padding:13px 0; font-size:15px; font-weight:700;
+  }
+  .btn-share { background:linear-gradient(135deg,#f5c451,#e8963c); color:#241906; }
+  .btn-reset { flex:.4; background:var(--card2); color:var(--muted); }
+  .toast {
+    position:fixed; left:50%; bottom:120px; transform:translateX(-50%) translateY(20px);
+    background:#2b3247; color:#fff; font-size:13px; padding:10px 18px; border-radius:99px;
+    opacity:0; transition:all .3s; pointer-events:none; z-index:99; white-space:nowrap;
+  }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  .note { margin:8px 16px 16px; font-size:11px; color:#6a7286; line-height:1.7; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>腾阁自助 · 回本攻略<small>TENGE BUFFET · 吃货作战计划</small></h1>
+  <div class="price-tag">💰 自助票价：¥339 / 人</div>
+</header>
+
+<div class="board">
+  <div class="board-top">
+    <div>
+      <div class="total-label">当前战果（估算成本）</div>
+      <div class="total"><span class="yen">¥</span><span id="total">0</span></div>
+    </div>
+    <div class="board-status">
+      <div class="rate" id="rate">0%</div>
+      <div class="desc" id="status">刚坐下，先干为敬 🍻</div>
+    </div>
+  </div>
+  <div class="bar-wrap">
+    <div class="bar-fill" id="bar"></div>
+    <div class="bar-mark"></div>
+    <div class="bar-mark m2"></div>
+  </div>
+  <div class="bar-legend"><span>亏麻了</span><span>回血 1/3</span><span>回血 2/3</span><span>回本线</span></div>
+  <div class="remain" id="remain">距离回本还需 <b>¥339</b>，冲鸭！</div>
+</div>
+
+<div class="tabs" id="tabs"></div>
+<div class="items" id="items"></div>
+
+<p class="note">💡 成本按 2025-2026 批发行情估算（参考：百度爱采购/一亩田/产地行情——三文鱼 90~170 元/kg、国产鹅肝 18~35 元/斤、8头鲍鱼 ≈36 元/斤、进口餐酒整箱 20~30 元/瓶等），仅供娱乐参考，实际以门店采购为准。<br>策略：战斧牛排打头阵 · 刺身活鲜跟上 · 鹅肝多吃不亏 · 别碰主食饮料！</p>
+
+<footer>
+  <button class="btn-reset" onclick="resetAll()">重置</button>
+  <button class="btn-share" onclick="share()">📤 生成战报分享同事</button>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const PRICE = 339;
+const CATS = ["刺身","活鲜","冰鲜海鲜","铁板","冷热菜","烧烤","火锅","小吃","水果","酒水","甜品","汤品"];
+const ICONS = {"刺身":"🍣","活鲜":"🦀","冰鲜海鲜":"🦐","铁板":"🥩","冷热菜":"🍲","烧烤":"🍢","火锅":"♨️","小吃":"🍟","水果":"🍉","酒水":"🍷","甜品":"🍰","汤品":"🥣"};
+
+// [名称, 图标, 估算成本(元), 单位]
+const MENU = {
+"刺身":[
+  ["挪威三文鱼","🐟",10,"份"],["红金枪鱼","🐟",8,"份"],["泰国香虾","🦐",3,"只"],
+  ["罗氏虾","🦞",4,"只"],["北极贝","🐚",3,"只"],["兰花蚌","🐚",2,"只"],["西陵鱼籽","🟠",3,"份"]
+],
+"活鲜":[
+  ["梭子蟹","🦀",10,"只"],["大闸蟹","🦀",8,"只"],["鲍鱼","🐚",4,"只"],
+  ["海白虾","🦐",1,"只"],["各种贝类","🐚",2,"只"]
+],
+"冰鲜海鲜":[
+  ["鲨鱼肠","🐙",6,"份"],["鲨鱼肚","🐙",8,"份"],["皮皮虾","🦐",10,"份"],
+  ["虎皮参","🥒",10,"份"],["花胶","🍥",15,"份"],["鱼肚","🍥",10,"份"]
+],
+"铁板":[
+  ["战斧牛排","🥩",35,"份"],["鹅肝","🦆",6,"份"],["法式小羊排","🍖",10,"份"],
+  ["牛仔骨","🥩",12,"份"],["牛胸","🥩",10,"份"],["贝柱","🐚",7,"份"],["平鱼","🐟",10,"份"]
+],
+"冷热菜":[
+  ["红烧鲍鱼","🐚",4,"只"],["小龙虾","🦞",2,"只"],["葱烧海参","🥒",8,"份"],["特色凉菜","🥗",2,"份"]
+],
+"烧烤":[
+  ["烤生蚝","🦪",2,"只"],["烤扇贝","🐚",2,"只"],["烤猪蹄","🐖",6,"份"],
+  ["烤肉串","🍢",2,"串"],["烤海鲜","🦐",6,"份"],["烤蔬菜","🥬",1,"份"]
+],
+"火锅":[
+  ["鲜切牛肉","🥩",13,"盘"],["鲜切羊肉","🐑",10,"盘"],["手打虾滑","🦐",5,"份"],
+  ["乌鸡卷","🐔",4,"盘"],["沙葱羊肉","🐑",10,"盘"],["时令青菜","🥬",2,"盘"]
+],
+"小吃":[
+  ["烤榴莲","🍋",12,"份"],["芝士焗蟹宝","🦀",4,"只"],["芝士焗大虾","🦐",4,"只"],
+  ["奥尔良翅中","🍗",2,"只"],["叉烧肉","🥓",4,"份"]
+],
+"水果":[
+  ["西瓜","🍉",1,"份"],["提子","🍇",3,"份"],["火龙果","🐉",2,"份"],
+  ["百香果","🥭",2,"份"],["哈密瓜","🍈",2,"份"],["凤梨","🍍",2,"份"]
+],
+"酒水":[
+  ["进口红酒","🍷",5,"杯"],["白酒","🍶",2,"杯"],["啤酒","🍺",2,"杯"],
+  ["清酒","🍶",3,"杯"],["各式饮料","🥤",1,"杯"]
+],
+"甜品":[
+  ["自制糕点","🍰",2,"块"],["糖果","🍬",1,"颗"],["冰激凌","🍦",2,"球"]
+],
+"汤品":[
+  ["养生菌汤","🍄",3,"碗"],["鸽子汤","🕊️",6,"碗"]
+]};
+
+let picked = JSON.parse(localStorage.getItem("tenge339") || "{}");
+let activeCat = localStorage.getItem("tenge339cat") || "刺身";
+
+const $ = id => document.getElementById(id);
+
+function save(){ localStorage.setItem("tenge339", JSON.stringify(picked)); localStorage.setItem("tenge339cat", activeCat); }
+
+function costOf(name){
+  for(const c in MENU) for(const it of MENU[c]) if(it[0] === name) return it[2];
+  return 0;
+}
+function totalCost(){
+  let t = 0;
+  for(const k in picked) t += picked[k] * costOf(k);
+  return t;
+}
+
+function renderBoard(){
+  const t = totalCost();
+  const pct = Math.min(100, Math.round(t / PRICE * 100));
+  $("total").textContent = t;
+  $("bar").style.width = pct + "%";
+  const rate = Math.round(t / PRICE * 1000) / 10;
+  $("rate").textContent = rate + "%";
+  let status, color;
+  if(t === 0){ status = "刚坐下，先干为敬 🍻"; color = "#9aa3b5"; }
+  else if(t < PRICE / 3){ status = "血亏边缘，继续夹！😤"; color = "#ff5e5e"; }
+  else if(t < PRICE * 2 / 3){ status = "有点意思了，别停嘴 😋"; color = "#f5a623"; }
+  else if(t < PRICE){ status = "马上回本，冲刺！🔥"; color = "#f5c451"; }
+  else if(t < PRICE * 1.5){ status = "回本成功！老板脸绿了 ✅"; color = "#3ddc84"; }
+  else { status = "回本之王！老板连夜锁门 👑"; color = "#3ddc84"; }
+  $("status").textContent = status;
+  $("rate").style.color = color;
+  $("remain").innerHTML = t >= PRICE
+    ? `已超出票价 <b>¥${t - PRICE}</b>，净赚！🤑`
+    : `距离回本还需 <b>¥${PRICE - t}</b>，冲鸭！`;
+}
+
+function renderTabs(){
+  $("tabs").innerHTML = CATS.map(c =>
+    `<button class="tab${c === activeCat ? " active" : ""}" onclick="switchCat('${c}')">${ICONS[c]} ${c}</button>`
+  ).join("");
+}
+
+function renderItems(){
+  let html = `<div class="cat-title"><span>${ICONS[activeCat]}</span>${activeCat}专区</div>`;
+  for(const it of MENU[activeCat]){
+    const name = it[0], icon = it[1], cost = it[2], unit = it[3];
+    const q = picked[name] || 0;
+    html += `
+    <div class="item${q > 0 ? " picked" : ""}">
+      <div class="icon">${icon}</div>
+      <div class="info">
+        <div class="name">${name}</div>
+        <div class="cost">成本约 <b>¥${cost}</b> / ${unit}</div>
+      </div>
+      <div class="stepper">
+        <button onclick="change('${name}',-1)">−</button>
+        <span class="qty ${q > 0 ? "plus" : "zero"}">${q}</span>
+        <button onclick="change('${name}',1)">＋</button>
+      </div>
+    </div>`;
+  }
+  $("items").innerHTML = html;
+}
+
+function change(name, d){
+  const q = (picked[name] || 0) + d;
+  if(q <= 0) delete picked[name]; else picked[name] = q;
+  save(); renderBoard(); renderItems();
+}
+function switchCat(c){ activeCat = c; save(); renderTabs(); renderItems(); window.scrollTo({top:0}); }
+function resetAll(){
+  picked = {}; save(); renderBoard(); renderItems(); toast("已清空，重新开吃 🍽️");
+}
+
+function toast(msg){
+  const el = $("toast"); el.textContent = msg; el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2000);
+}
+
+function share(){
+  const t = totalCost();
+  const lines = [];
+  for(const c of CATS) for(const it of MENU[c]) if(picked[it[0]]) lines.push(`${it[0]} ×${picked[it[0]]}`);
+  const text = `【腾阁自助 ¥339 回本战报】\n估算成本：¥${t}（回本率 ${Math.round(t/PRICE*1000)/10}%）\n` +
+    (t >= PRICE ? `✅ 已回本，净赚 ¥${t - PRICE}！\n` : `⏳ 距回本还差 ¥${PRICE - t}\n`) +
+    (lines.length ? `\n战绩：\n${lines.join("\n")}` : "\n（还没开吃）");
+  if(navigator.share){
+    navigator.share({ title:"腾阁自助回本战报", text }).catch(()=>{});
+  } else if(navigator.clipboard){
+    navigator.clipboard.writeText(text).then(()=>toast("战报已复制，快去粘贴给同事 📋"))
+      .catch(()=>toast("复制失败，请截图分享 📸"));
+  } else toast("请截图分享给同事 📸");
+}
+
+renderTabs(); renderItems(); renderBoard();
+</script>
+</body>
+</html>
